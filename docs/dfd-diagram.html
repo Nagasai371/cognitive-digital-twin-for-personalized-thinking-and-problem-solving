@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cognitive Digital Twin — Data Flow Diagram</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #FAFBFC;
+    color: #2D3748;
+    padding: 40px;
+    line-height: 1.5;
+  }
+  .canvas {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #1A202C;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: #718096;
+    margin-bottom: 32px;
+  }
+
+  /* ---------- DFD grid ---------- */
+  .dfd {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px 16px;
+    align-items: center;
+  }
+
+  /* ---------- External entity (rectangle) ---------- */
+  .entity {
+    background: #EDF2F7;
+    border: 1.5px solid #A0AEC0;
+    border-radius: 4px;
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .entity-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #718096;
+    margin-bottom: 3px;
+  }
+  .entity-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2D3748;
+  }
+
+  /* ---------- Process (rounded rectangle) ---------- */
+  .process {
+    background: #E6FFFA;
+    border: 1.5px solid #4FD1C5;
+    border-radius: 28px;
+    padding: 14px 18px;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .process-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4FD1C5;
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .process-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #234E52;
+    line-height: 1.35;
+  }
+  .process-sub {
+    font-size: 10px;
+    color: #4A7C7E;
+    margin-top: 3px;
+  }
+
+  /* ---------- Data store (open rectangle) ---------- */
+  .store {
+    background: #FEFCBF;
+    border: 1.5px solid #D69E2E;
+    border-top: none;
+    padding: 12px 16px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .store::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1.5px;
+    background: #D69E2E;
+  }
+  .store-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #B7791F;
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .store-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #744210;
+  }
+
+  /* ---------- Arrow / connector ---------- */
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: 24px;
+  }
+  .arrow-line {
+    flex: 1;
+    height: 1.5px;
+    background: #CBD5E0;
+    position: relative;
+  }
+  .arrow-line::after {
+    content: "";
+    position: absolute;
+    right: -1px; top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid #CBD5E0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+  }
+  .arrow-label {
+    font-size: 10px;
+    color: #4A5568;
+    background: #FAFBFC;
+    padding: 1px 6px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  /* vertical arrow */
+  .arrow-v {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 32px;
+    position: relative;
+  }
+  .arrow-v .line {
+    width: 1.5px;
+    flex: 1;
+    background: #CBD5E0;
+    position: relative;
+  }
+  .arrow-v .line::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-top: 6px solid #CBD5E0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+  }
+  .arrow-v .label {
+    font-size: 10px;
+    color: #4A5568;
+    background: #FAFBFC;
+    padding: 1px 6px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  /* ---------- Row wrapper ---------- */
+  .row {
+    display: contents;
+  }
+
+  /* ---------- Section divider ---------- */
+  .section-label {
+    grid-column: 1 / -1;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #A0AEC0;
+    font-weight: 600;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 6px;
+    margin-top: 8px;
+  }
+
+  /* ---------- Legend ---------- */
+  .legend {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    border-top: 1px solid #E2E8F0;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #4A5568;
+  }
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .legend-swatch.entity { background: #EDF2F7; border: 1.5px solid #A0AEC0; }
+  .legend-swatch.process { background: #E6FFFA; border: 1.5px solid #4FD1C5; border-radius: 8px; }
+  .legend-swatch.store { background: #FEFCBF; border: 1.5px solid #D69E2E; border-top: none; }
+
+  .footnote {
+    margin-top: 16px;
+    font-size: 10px;
+    color: #A0AEC0;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <h1>Cognitive Digital Twin — Data Flow Diagram (Level 1)</h1>
+  <p class="subtitle">How data moves through the system: from user behavior → derived signals → micro-state detection → hint generation → back to user. Light colors, simple flow.</p>
+
+  <div class="dfd">
+
+    <!-- ============ Row 1: User → Signal Collector ============ -->
+    <div class="entity">
+      <div class="entity-label">External Entity</div>
+      <div class="entity-name">User (Student)</div>
+    </div>
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">keystrokes · cursor · runs · errors</div>
+    </div>
+    <div class="process">
+      <div class="process-label">Process 1</div>
+      <div class="process-name">Signal Collector</div>
+      <div class="process-sub">client-side · every 2s</div>
+    </div>
+
+    <!-- ============ Row 1 continued: Signal Collector → Micro-state ============ -->
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">27 derived features</div>
+    </div>
+    <div class="process">
+      <div class="process-label">Process 2</div>
+      <div class="process-name">Micro-state Detector</div>
+      <div class="process-sub">9 states @ 2s</div>
+    </div>
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">state + confidence</div>
+    </div>
+
+    <!-- ============ Row 2: Silent Observer ============ -->
+    <div class="process">
+      <div class="process-label">Process 3</div>
+      <div class="process-name">Silent Observer</div>
+      <div class="process-sub">5 stuck signals · 75s cooldown</div>
+    </div>
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">stuck? → intervene</div>
+    </div>
+    <div class="process">
+      <div class="process-label">Process 4</div>
+      <div class="process-name">Strategy Engine</div>
+      <div class="process-sub">7 strategies · rule-based</div>
+    </div>
+
+    <!-- arrow down to row 3 -->
+    <div></div>
+    <div class="arrow-v">
+      <div class="line"></div>
+      <div class="label">strategy + context</div>
+    </div>
+    <div></div>
+
+    <!-- ============ Row 3: AI + Hint ============ -->
+    <div class="entity">
+      <div class="entity-label">External Entity</div>
+      <div class="entity-name">AI Engine<br><span style="font-size:10px;font-weight:400;color:#718096">(z-ai CLI · GLM-4)</span></div>
+    </div>
+    <div class="arrow">
+      <div class="arrow-line" style="transform: rotate(180deg);"></div>
+      <div class="arrow-label">hint (≤140 chars)</div>
+    </div>
+    <div class="process">
+      <div class="process-label">Process 5</div>
+      <div class="process-name">Hint Generator</div>
+      <div class="process-sub">L1 → L2 → L3 · fallback templates</div>
+    </div>
+
+    <!-- arrow down: hint card back to user -->
+    <div></div>
+    <div class="arrow-v">
+      <div class="line"></div>
+      <div class="label">hint card (slide-in)</div>
+    </div>
+    <div></div>
+
+    <!-- ============ Row 4: Feedback + Profile ============ -->
+    <div class="process">
+      <div class="process-label">Process 6</div>
+      <div class="process-name">Feedback Recorder</div>
+      <div class="process-sub">Helpful · Not yet · Dismissed</div>
+    </div>
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">user rating</div>
+    </div>
+    <div class="entity">
+      <div class="entity-label">External Entity</div>
+      <div class="entity-name">User (Feedback)</div>
+    </div>
+
+    <!-- arrow down to profile update -->
+    <div></div>
+    <div class="arrow-v">
+      <div class="line"></div>
+      <div class="label">session end → EWMA update</div>
+    </div>
+    <div></div>
+
+    <!-- ============ Row 5: Cognitive Twin + DB ============ -->
+    <div class="process">
+      <div class="process-label">Process 7</div>
+      <div class="process-name">Cognitive Twin<br>Service</div>
+      <div class="process-sub">8 dimensions · α=0.3 EWMA</div>
+    </div>
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">read / write profile</div>
+    </div>
+    <div class="store">
+      <div class="store-label">Data Store D1</div>
+      <div class="store-name">SQLite DB</div>
+      <div class="process-sub" style="font-size:9px;color:#B7791F">users · sessions · events · profile · history</div>
+    </div>
+
+    <!-- ============ Row 6: Profile → AI (feedback loop) ============ -->
+    <div></div>
+    <div class="arrow-v">
+      <div class="line"></div>
+      <div class="label">learning style + dimensions</div>
+    </div>
+    <div></div>
+
+    <div class="store">
+      <div class="store-label">Data Store D2</div>
+      <div class="store-name">In-memory Buffer</div>
+      <div class="process-sub" style="font-size:9px;color:#B7791F">micro-state history · 240 entries</div>
+    </div>
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">recent state pattern</div>
+    </div>
+    <div class="process">
+      <div class="process-label">Process 8</div>
+      <div class="process-name">Learning Style<br>Service</div>
+      <div class="process-sub">analogy · math · experiment</div>
+    </div>
+
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch entity"></div>External Entity</div>
+    <div class="legend-item"><div class="legend-swatch process"></div>Process</div>
+    <div class="legend-item"><div class="legend-swatch store"></div>Data Store</div>
+    <div class="legend-item">→ data flow direction</div>
+  </div>
+
+  <p class="footnote">
+    Light teal = processes · Light gray = external entities · Light amber = data stores · All raw biometric data stays client-side
+  </p>
+
+</div>
+</body>
+</html>

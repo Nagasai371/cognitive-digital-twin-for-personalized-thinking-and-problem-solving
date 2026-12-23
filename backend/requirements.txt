@@ -1,0 +1,36 @@
+# Cognitive Digital Twin — Backend Requirements (Windows-compatible)
+# Tested on Python 3.10, 3.11, 3.12 on Windows 10/11
+# Install: pip install -r requirements.txt
+
+# Web framework
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+starlette==0.38.6
+
+# Database
+sqlalchemy==2.0.35
+
+# Validation
+pydantic==2.9.0
+pydantic-core==2.23.2
+email-validator==2.2.0
+
+# Authentication
+python-jose[cryptography]==3.3.0
+bcrypt==4.2.0
+python-multipart==0.0.9
+
+# ML (optional - for strategy predictor)
+scikit-learn==1.5.1
+numpy==2.1.0
+scipy==1.14.1
+joblib==1.4.2
+threadpoolctl==3.5.0
+
+# Cryptography (transitive dep, pinned for Windows compatibility)
+cryptography==43.0.1
+ecdsa==0.19.2
+pyasn1==0.6.4
+
+# HTTP (for potential external API calls)
+httpx==0.27.2
